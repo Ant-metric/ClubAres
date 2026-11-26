@@ -1,0 +1,889 @@
+/* =========================================================
+   CLUB ARES — Clube de Tiro & Escola de Instrução
+   CSS simplificado (80/20): zero dependências extras, GPU pura
+   ========================================================= */
+
+:root {
+  --club-brass: #C6B48A;
+  --club-brass-soft: rgba(198, 180, 138, 0.28);
+  --club-brass-faint: rgba(198, 180, 138, 0.12);
+  --club-marble-dark: #141B16;
+  /* Mármore vetorial puro (sem feTurbulence pesado -> 120fps no scroll) */
+  --club-marble-vein: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='600' viewBox='0 0 900 600'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-40 120 C 140 90, 230 220, 410 190 S 710 60, 940 140' stroke='%23C6B48A' stroke-opacity='0.22' stroke-width='1.5'/%3E%3Cpath d='M-20 132 C 155 104, 240 232, 425 198 S 720 78, 930 156' stroke='%23FFFFFF' stroke-opacity='0.09' stroke-width='0.9'/%3E%3Cpath d='M-50 430 C 120 390, 290 480, 500 360 S 760 280, 950 340' stroke='%23C5CEBD' stroke-opacity='0.16' stroke-width='1.3'/%3E%3Cpath d='M180 -30 C 260 150, 390 290, 560 440 S 740 560, 860 630' stroke='%23C6B48A' stroke-opacity='0.14' stroke-width='1.1'/%3E%3Cpath d='M620 -20 C 560 140, 450 260, 260 420 S 80 540, -30 620' stroke='%23FFFFFF' stroke-opacity='0.08' stroke-width='0.9'/%3E%3C/g%3E%3C/svg%3E");
+  --club-marble-light-vein: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='600' viewBox='0 0 900 600'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-30 90 C 180 140, 340 60, 540 170 S 790 240, 940 180' stroke='%23FFFFFF' stroke-opacity='0.16' stroke-width='1.4'/%3E%3Cpath d='M-40 470 C 170 420, 310 510, 560 390 S 780 310, 940 370' stroke='%231C261F' stroke-opacity='0.16' stroke-width='1.2'/%3E%3Cpath d='M250 -20 C 310 180, 480 320, 690 620' stroke='%23C6B48A' stroke-opacity='0.2' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Base & Rolagem Nativa Fluida */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem; /* seções ancoradas não ficam sob o header fixo */
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  color: #1C261F;
+  background: #C5CEBD;
+}
+
+:focus-visible {
+  outline: 2px solid var(--club-brass);
+  outline-offset: 2px;
+}
+
+/* Responsividade da Tipografia Principal */
+.heading-style-h1 {
+  font-size: 18rem;
+}
+
+@media (max-width: 1550px) { .heading-style-h1 { font-size: 16rem; } }
+@media (max-width: 1440px) { .heading-style-h1 { font-size: 14rem; } }
+@media (max-width: 1200px) { .heading-style-h1 { font-size: 12rem; } }
+@media (max-width: 1000px) { .heading-style-h1 { font-size: clamp(4.25rem, 14.5vw, 9.5rem) !important; } }
+@media (max-width: 500px)  { .heading-style-h1 { font-size: clamp(3.25rem, 15vw, 5rem) !important; } }
+
+/* =========================================================
+   Entrada Instantânea da Hero (sem loader bloqueante)
+   ========================================================= */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.section_hero .container-hero > * {
+  animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.section_hero .container-hero > *:nth-child(2) { animation-delay: 0.08s; }
+.section_hero .container-hero > *:nth-child(3) { animation-delay: 0.16s; }
+
+/* Revelação leve no scroll (via IntersectionObserver) */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal].is--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =========================================================
+   Header: Alternância suave CLUB ARES <-> Monograma CA
+   ========================================================= */
+.nav_brand {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  text-decoration: none;
+}
+
+.logo-static {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  font-family: stratos, sans-serif;
+  font-weight: 800;
+  font-size: 1.875rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #A1A89A;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.logo-image {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 30px;
+  opacity: 0;
+  transform: scale(0.85);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.nav_fixed.is--scrolled .logo-static {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+
+.nav_fixed.is--scrolled .logo-image {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+/* Atalhos do topo (Pistas 25m / Aulas) com espaçamento entre si */
+.locales-list {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* Header ao sair da Hero: barra compacta com fundo, sem sobrepor títulos */
+.nav_component {
+  transition: background-color 0.35s ease, padding 0.35s ease;
+}
+
+.nav_fixed.is--scrolled .nav_component {
+  background-image: none;
+  background-color: rgba(20, 27, 22, 0.92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--club-brass-faint);
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.nav_fixed.is--scrolled .nav_container {
+  align-items: center;
+}
+
+.nav_fixed.is--scrolled .nav_menu {
+  flex-direction: row;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+/* Barra do menu mobile/tablet: fundo sólido após a Hero */
+.nav_fixed.is--scrolled .bold-nav-full__bar {
+  background-image: none;
+  background-color: rgba(20, 27, 22, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--club-brass-faint);
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  pointer-events: auto;
+}
+
+/* Rótulo "aulas todos os dias" (girado -90°) não pode ser cortado na Hero */
+.section_hero .hero--element {
+  overflow: visible;
+}
+
+/* Timestamp em linha única */
+.time-stamp {
+  overflow: visible !important;
+}
+
+.time-stamp .text-style-allcaps {
+  white-space: nowrap;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+.time-bulb {
+  animation: pulseDot 2.2s ease-in-out infinite;
+}
+
+/* =========================================================
+   Cursor Mira (apenas desktop com mouse)
+   ========================================================= */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  will-change: transform;
+  transition: opacity 0.2s ease;
+}
+
+.cursor.is--visible {
+  opacity: 1;
+}
+
+.cursor svg {
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.cursor svg path {
+  transition: stroke 0.25s ease;
+}
+
+body:has(a:hover) .cursor svg,
+body:has(button:hover) .cursor svg {
+  transform: scale(1.4);
+}
+
+body:has(a:hover) .cursor svg path,
+body:has(button:hover) .cursor svg path {
+  stroke: #DF3838;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor { display: none; }
+}
+
+/* =========================================================
+   Superfícies de Mármore Escuro (100% vetorial & GPU)
+   ========================================================= */
+.marble-surface {
+  background-color: var(--club-marble-dark);
+  background-image:
+    var(--club-marble-vein),
+    radial-gradient(120% 90% at 15% 10%, rgba(198, 180, 138, 0.11) 0%, rgba(28, 38, 31, 0) 58%),
+    radial-gradient(100% 80% at 88% 85%, rgba(112, 127, 111, 0.16) 0%, rgba(20, 27, 22, 0) 60%),
+    linear-gradient(135deg, #111713 0%, #1C261F 48%, #141B16 100%);
+  background-size: cover, 100% 100%, 100% 100%, 100% 100%;
+}
+
+.stacking-cards__item.is--green {
+  background-color: #161F19;
+  background-image:
+    var(--club-marble-vein),
+    linear-gradient(135deg, #141C16 0%, #1C261F 55%, #121914 100%);
+  background-size: cover, 100% 100%;
+  border-top: 1px solid var(--club-brass-soft);
+}
+
+.stacking-cards__item.is--lightgreen {
+  background-color: #566455;
+  background-image:
+    var(--club-marble-light-vein),
+    linear-gradient(135deg, #52604F 0%, #5B6A5A 55%, #4B5A4A 100%);
+  background-size: cover, 100% 100%;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.stacking-cards__item.is--greendark {
+  background-color: #101612;
+  background-image:
+    var(--club-marble-vein),
+    radial-gradient(100% 80% at 80% 15%, rgba(198, 180, 138, 0.1) 0%, transparent 60%),
+    linear-gradient(135deg, #0D120F 0%, #18211B 52%, #0F1511 100%);
+  background-size: cover, 100% 100%, 100% 100%;
+  border-top: 1px solid var(--club-brass-soft);
+}
+
+.section-usp {
+  background-image:
+    var(--club-marble-vein),
+    linear-gradient(180deg, #18211B 0%, #1C261F 100%);
+  background-size: cover, 100% 100%;
+}
+
+.section-reviews {
+  background-image:
+    var(--club-marble-vein),
+    radial-gradient(90% 80% at 80% 20%, rgba(198, 180, 138, 0.08) 0%, transparent 60%);
+  background-size: cover, 100% 100%;
+  border-top: 1px solid var(--club-brass-faint);
+  border-bottom: 1px solid var(--club-brass-faint);
+}
+
+.section-faq {
+  background-image:
+    var(--club-marble-light-vein),
+    linear-gradient(180deg, #566455 0%, #5B6A5A 100%);
+  background-size: cover, 100% 100%;
+}
+
+/* Contraste (WCAG AA) nas superfícies verde-claras: rótulos e textos auxiliares */
+.stacking-cards__item.is--lightgreen .text-style-allcaps,
+.section-faq .text-style-allcaps,
+.section-faq .accordion-css__item-p {
+  color: #F1F4EC;
+}
+
+.usp-wrapper > h2 {
+  margin-top: 0;
+}
+
+/* =========================================================
+   Seção: Arquitetura & Estrutura do Clube (Mármore)
+   ========================================================= */
+.section-club-architecture {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--club-brass-soft);
+  border-bottom: 1px solid var(--club-brass-soft);
+}
+
+.section-club-architecture .container-full,
+.section-cta .container-full {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+}
+
+.section-cta .button-group.is--vertical {
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 1.5rem;
+}
+
+.section-cta .btn-animate-chars {
+  flex: 0 0 auto;
+  height: auto;
+}
+
+.club-arch__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  margin-bottom: 3.5rem;
+  width: 100%;
+}
+
+.club-arch__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: Dmmono, Georgia, sans-serif;
+  font-size: 0.875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--club-brass);
+  margin-bottom: 1rem;
+}
+
+.club-arch__eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  background: var(--club-brass);
+}
+
+.club-arch__lead {
+  max-width: 34rem;
+  color: #C5CEBD;
+  font-family: Ppneuemontreal, Arial, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.club-arch__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  width: 100%;
+}
+
+@media (max-width: 1240px) {
+  .club-arch__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .club-arch__grid { grid-template-columns: 1fr; }
+}
+
+.marble-card {
+  position: relative;
+  padding: 2rem 1.75rem;
+  border: 1px solid var(--club-brass-soft);
+  border-radius: 0.25rem;
+  background-color: #141B16;
+  background-image:
+    var(--club-marble-vein),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.045) 0%, rgba(28, 38, 31, 0.2) 45%, rgba(12, 16, 13, 0.65) 100%);
+  background-size: 160% 160%, 100% 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.75rem;
+  min-height: 18rem;
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+}
+
+.marble-card::before,
+.marble-card::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.marble-card::before {
+  top: 10px;
+  left: 10px;
+  border-top: 1px solid var(--club-brass);
+  border-left: 1px solid var(--club-brass);
+}
+
+.marble-card::after {
+  bottom: 10px;
+  right: 10px;
+  border-bottom: 1px solid var(--club-brass);
+  border-right: 1px solid var(--club-brass);
+}
+
+.marble-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--club-brass);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.marble-card:hover::before,
+.marble-card:hover::after {
+  opacity: 1;
+}
+
+.marble-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px dashed rgba(198, 180, 138, 0.22);
+  padding-bottom: 1rem;
+}
+
+.marble-card__num {
+  font-family: Dmmono, Georgia, sans-serif;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  color: var(--club-brass);
+  text-transform: uppercase;
+}
+
+.marble-card__tag {
+  font-family: Dmmono, Georgia, sans-serif;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #A1A89A;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid rgba(161, 168, 154, 0.3);
+  border-radius: 2px;
+}
+
+.marble-card__title {
+  font-family: stratos, sans-serif;
+  font-size: 1.85rem;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  margin: 1.25rem 0 0.75rem 0;
+}
+
+.marble-card__text {
+  font-family: Ppneuemontreal, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #C5CEBD;
+  margin: 0;
+}
+
+.marble-card__spec {
+  font-family: Dmmono, Georgia, sans-serif;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #A1A89A;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.marble-card__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--club-brass);
+  flex-shrink: 0;
+}
+
+/* Faixa de Especificações */
+.club-specs-strip {
+  margin-top: 2rem;
+  padding: 1.25rem 1.75rem;
+  border: 1px dashed rgba(198, 180, 138, 0.28);
+  border-radius: 0.25rem;
+  background: rgba(16, 22, 18, 0.65);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.club-specs-strip__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.club-specs-strip__label {
+  font-family: Dmmono, Georgia, sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--club-brass);
+}
+
+.club-specs-strip__value {
+  font-family: Ppneuemontreal, Arial, sans-serif;
+  font-size: 1rem;
+  color: #FFFFFF;
+}
+
+/* =========================================================
+   Painel de Pré-Agendamento em Mármore (#contact)
+   ========================================================= */
+.booking-panel {
+  margin-top: 3rem;
+  padding: 2.25rem;
+  border: 1px solid var(--club-brass-soft);
+  border-radius: 0.25rem;
+  background-color: #141B16;
+  background-image:
+    var(--club-marble-vein),
+    linear-gradient(145deg, rgba(198, 180, 138, 0.06) 0%, rgba(20, 27, 22, 0.85) 100%);
+  background-size: cover, 100% 100%;
+}
+
+.booking-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: end;
+}
+
+@media (max-width: 991px) {
+  .booking-panel__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .booking-panel { padding: 1.5rem; }
+  .booking-panel__grid { grid-template-columns: 1fr; }
+}
+
+.booking-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.booking-field__label {
+  font-family: Dmmono, Georgia, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--club-brass);
+}
+
+.booking-field__input,
+.booking-field__select {
+  width: 100%;
+  height: 3.25rem;
+  padding: 0 1rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(198, 180, 138, 0.3);
+  border-radius: 0.25rem;
+  color: #FFFFFF;
+  font-family: Ppneuemontreal, Arial, sans-serif;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.booking-field__select option {
+  background-color: #1C261F;
+  color: #FFFFFF;
+}
+
+.booking-field__input::placeholder {
+  color: rgba(197, 206, 189, 0.55);
+}
+
+.booking-field__input:focus,
+.booking-field__select:focus {
+  border-color: var(--club-brass);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.booking-panel__submit {
+  width: 100%;
+  max-width: none !important;
+  height: 3.25rem !important;
+  padding: 0 1.25rem;
+  border: none;
+  white-space: nowrap;
+}
+
+.booking-panel__feedback {
+  margin-top: 1.25rem;
+  padding: 0.9rem 1.15rem;
+  border: 1px solid rgba(198, 180, 138, 0.45);
+  background: rgba(198, 180, 138, 0.1);
+  border-radius: 0.25rem;
+  color: #FFFFFF;
+  font-family: Dmmono, Georgia, sans-serif;
+  font-size: 0.85rem;
+  display: none;
+}
+
+.booking-panel__feedback.is--visible {
+  display: block;
+}
+
+/* =========================================================
+   Botões (hover suave 100% CSS, zero spans extras)
+   ========================================================= */
+.btn-animate-chars {
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.btn-animate-chars__bg {
+  transition: inset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  inset: 0;
+}
+
+.btn-animate-chars:hover .btn-animate-chars__bg {
+  inset: 0.125em;
+}
+
+.btn-animate-chars__text {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.3;
+  text-shadow: 0 1.35em currentColor;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-animate-chars:hover .btn-animate-chars__text {
+  transform: translateY(-1.35em);
+}
+
+/* =========================================================
+   Carrossel de Depoimentos (CSS Transitions + Keyframes)
+   ========================================================= */
+[data-quote-slider] {
+  cursor: pointer;
+}
+
+.qoute-slider_list {
+  display: grid;
+  min-height: 180px;
+}
+
+.qoute-slider_item {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.qoute-slider_item.is--active {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+@keyframes quoteProgress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+.quote-slider_progress-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--club-brass);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.quote-slider_progress-fill.is--running {
+  animation: quoteProgress 6s linear forwards;
+}
+
+.quote-slider_controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.quote-slider_counter {
+  font-family: Dmmono, Georgia, sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--club-brass);
+  text-transform: uppercase;
+}
+
+.quote-slider_arrows {
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.quote-slider_arrow {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.25rem;
+  border: 1px solid rgba(198, 180, 138, 0.35);
+  background: rgba(255, 255, 255, 0.03);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+}
+
+.quote-slider_arrow:hover {
+  border-color: var(--club-brass);
+  background: rgba(198, 180, 138, 0.14);
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   Globo Animado (100% CSS, zero JS)
+   ========================================================= */
+@keyframes globeMeridian {
+  0%   { width: 0%; }
+  100% { width: 50%; }
+}
+
+.globe__circle {
+  animation: globeMeridian 8s linear infinite;
+}
+
+.globe__circle:nth-child(1) { animation-delay: 0s; }
+.globe__circle:nth-child(2) { animation-delay: -2s; }
+.globe__circle:nth-child(3) { animation-delay: -4s; }
+.globe__circle:nth-child(4) { animation-delay: -6s; }
+
+/* =========================================================
+   FAQ Accordion (CSS Grid puro)
+   ========================================================= */
+.accordion-css__item-bottom {
+  transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  grid-template-rows: 0fr;
+}
+
+.accordion-css__item[data-accordion-status="active"] .accordion-css__item-bottom {
+  grid-template-rows: 1fr;
+}
+
+.accordion-css__item-bottom-wrap {
+  height: auto;
+  min-height: 0;
+}
+
+.accordion-css__item-icon {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotate(180deg);
+}
+
+.accordion-css__item[data-accordion-status="active"] .accordion-css__item-icon {
+  transform: rotate(0deg);
+}
+
+/* =========================================================
+   Menu Mobile Fullscreen
+   ========================================================= */
+.bold-nav-full__tile {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+  transform: translateY(-100%);
+  visibility: hidden;
+  pointer-events: none;
+  background-image: var(--club-marble-vein);
+  background-size: cover;
+}
+
+.bold-nav-full[data-navigation-status="active"] .bold-nav-full__tile {
+  transform: translateY(0%);
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.bold-nav-full__hamburger-bar {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.bold-nav-full__hamburger-bar:nth-child(1) { transform: translateY(-0.45em); }
+.bold-nav-full__hamburger-bar:nth-child(2) { transform: translateY(0); }
+.bold-nav-full__hamburger-bar:nth-child(3) { transform: translateY(0.45em); }
+
+.bold-nav-full[data-navigation-status="active"] .bold-nav-full__hamburger-bar:nth-child(1) {
+  transform: translateY(0) rotate(45deg);
+}
+.bold-nav-full[data-navigation-status="active"] .bold-nav-full__hamburger-bar:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+.bold-nav-full[data-navigation-status="active"] .bold-nav-full__hamburger-bar:nth-child(3) {
+  transform: translateY(0) rotate(-45deg);
+}
+
+.bold-nav-full__link {
+  display: inline-block;
+  overflow: hidden;
+}
+
+.bold-nav-full__link-text {
+  text-shadow: 0 1.3em 0;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bold-nav-full__link:hover .bold-nav-full__link-text {
+  transform: translateY(-1.3em);
+}
+
+/* =========================================================
+   Stacking Cards & Hero BG
+   ========================================================= */
+.vimeo-bg__placeholder {
+  opacity: 1;
+}
+
+.stacking-cards__item {
+  position: sticky;
+  top: 0;
+}
+
+@media (max-width: 991px) {
+  .stacking-cards__item {
+    position: relative;
+    top: auto;
+  }
+}
+
+/* Respeita preferência de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
